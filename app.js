@@ -216,19 +216,36 @@ function expensesView() {
 }
 
 function spouseView() {
+  const months = state.data.months;
+  const nextMonth = months.find((m) => m.key >= "2026-08") || months[0];
   return `
+    <section class="grid metrics">
+      <article>
+        <span>Proximo pago</span>
+        <strong>${money.format(nextMonth.spousePayment)}</strong>
+        <small>${nextMonth.label} · ${nextMonth.spouseScheme}</small>
+      </article>
+      <article>
+        <span>Incluye cuota propia</span>
+        <strong>${nextMonth.spouseExtra ? money.format(nextMonth.spouseExtra) : "No"}</strong>
+        <small>Solo cuando corresponda</small>
+      </article>
+      <article>
+        <span>Base compartida</span>
+        <strong>${money.format(nextMonth.sharedBase)}</strong>
+        <small>Alquiler, servicios, expensas y streams</small>
+      </article>
+    </section>
     <section class="table-wrap">
       <table>
-        <thead><tr><th>Mes</th><th>Esquema</th><th>Base compartida</th><th>50/50</th><th>40/60</th><th>35/65</th><th>Paga</th></tr></thead>
-        <tbody>${state.data.months.map((m) => `
+        <thead><tr><th>Mes</th><th>Monto a pagar</th><th>Regla aplicada</th><th>Base compartida</th><th>Cuota propia</th></tr></thead>
+        <tbody>${months.map((m) => `
           <tr>
             <td>${m.label}</td>
+            <td><strong>${money.format(m.spousePayment)}</strong></td>
             <td>${m.spouseScheme}</td>
             <td>${money.format(m.sharedBase)}</td>
-            <td>${money.format(m.spouse50)}</td>
-            <td>${money.format(m.spouse40)}</td>
-            <td>${money.format(m.spouse35)}</td>
-            <td><strong>${money.format(m.spousePayment)}</strong></td>
+            <td>${m.spouseExtra ? money.format(m.spouseExtra) : "-"}</td>
           </tr>`).join("")}</tbody>
       </table>
     </section>
